@@ -5,8 +5,8 @@ import "context"
 // Food merepresentasikan entitas makanan atau menu yang tersedia.
 type Food struct {
 	ID          uint    `json:"id" gorm:"primaryKey"`
-	Name        string  `json:"name" binding:"required"`
-	Description string  `json:"description" binding:"required"`
+	Name        string  `json:"name" binding:"required,max=100"`
+	Description string  `json:"description" binding:"required,max=255"`
 	Price       float64 `json:"price" binding:"required,gt=0"`
 }
 
