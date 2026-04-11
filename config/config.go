@@ -7,6 +7,7 @@ import (
 	"github.com/joho/godotenv"
 )
 
+// Config menyimpan seluruh variabel konfigurasi aplikasi yang diambil dari environment variables.
 type Config struct {
 	Port       string
 	DBHost     string
@@ -17,6 +18,7 @@ type Config struct {
 	JWTSecret  string
 }
 
+// LoadConfig memuat konfigurasi dari file .env (jika ada) dan mengembalikan objek Config.
 func LoadConfig() *Config {
 	err := godotenv.Load()
 	if err != nil {
@@ -34,6 +36,7 @@ func LoadConfig() *Config {
 	}
 }
 
+// getEnv adalah helper untuk mengambil nilai environment variable atau menggunakan nilai default jika tidak ditemukan.
 func getEnv(key, defaultValue string) string {
 	if value, exists := os.LookupEnv(key); exists {
 		return value

@@ -26,11 +26,14 @@ func NewOrderHandler(r *gin.Engine, u domain.OrderUsecase, authMiddleware gin.Ha
 	}
 }
 
+// Create menangani pembuatan pesanan baru oleh pengguna.
+// UserID diambil secara otomatis dari token JWT yang sudah divalidasi oleh middleware.
 func (h *orderHandler) Create(c *gin.Context) {
 	userID := c.MustGet("user_id").(uint)
+
 	var input struct {
 		FoodID   uint `json:"food_id" binding:"required"`
-		Quantity int  `json:"quantity" binding:"required"`
+		Quantity int  `json:"quantity" binding:"required,gt=0"`
 	}
 
 	if err := c.ShouldBindJSON(&input); err != nil {
@@ -47,7 +50,7 @@ func (h *orderHandler) Create(c *gin.Context) {
 	c.JSON(http.StatusCreated, order)
 }
 
-// GetByUserID mengambil daftar pesanan berdasarkan ID pengguna yang sedang login.
+// GetByUserID mengambil semua riwayat pesanan milik pengguna yang sedang login.
 func (h *orderHandler) GetByUserID(c *gin.Context) {
 	userID := c.MustGet("user_id").(uint)
 
@@ -63,6 +66,7 @@ func (h *orderHandler) GetByUserID(c *gin.Context) {
 	c.JSON(http.StatusOK, orders)
 }
 
+// UpdateStatus menangani perubahan status pesanan berdasarkan ID yang diberikan melalui path parameter.
 func (h *orderHandler) UpdateStatus(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
 	var input struct {

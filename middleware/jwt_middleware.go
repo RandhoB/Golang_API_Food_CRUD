@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"fmt"
 	"net/http"
 	"strings"
 
@@ -8,11 +9,10 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-// AuthMiddleware adalah middleware untuk melindungi rute API yang membutuhkan autentikasi JWT.
-// Ini akan memeriksa header "Authorization" dengan format "Bearer <token>".
+// AuthMiddleware memvalidasi token JWT yang dikirim melalui header 'Authorization'.
+// Jika valid, UserID akan disimpan ke dalam context Gin agar bisa digunakan oleh handler berikutnya.
 func AuthMiddleware(secret string) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		// Mengambil header Authorization dari request
 		authHeader := c.GetHeader("Authorization")
 		if authHeader == "" {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "Authorization header is required"})
@@ -20,15 +20,12 @@ func AuthMiddleware(secret string) gin.HandlerFunc {
 			return
 		}
 
-		parts := strings.Split(authHeader, " ")
-		if len(parts) != 2 || parts[0] != "Bearer" {
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid authorization header format"})
-			c.Abort()
-			return
-		}
-
-		tokenString := parts[1]
+		// Format header harus: "Bearer <token>"
+		tokenString := strings.Replace(authHeader, "Bearer ", "", 1)
 		token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
+			if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
+				return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
+			}
 			return []byte(secret), nil
 		})
 
@@ -38,6 +35,7 @@ func AuthMiddleware(secret string) gin.HandlerFunc {
 			return
 		}
 
+		// Mengambil data claims dari token dan memverifikasi isi didalamnya.
 		claims, ok := token.Claims.(jwt.MapClaims)
 		if !ok {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid token claims"})
@@ -45,8 +43,15 @@ func AuthMiddleware(secret string) gin.HandlerFunc {
 			return
 		}
 
-		userID := uint(claims["user_id"].(float64))
-		c.Set("user_id", userID)
+		userIDFloat, ok := claims["user_id"].(float64)
+		if !ok {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "User ID not found in token"})
+			c.Abort()
+			return
+		}
+
+		// Menyimpan UserID ke context agar bisa diakses oleh Handler di layer Delivery.
+		c.Set("user_id", uint(userIDFloat))
 		c.Next()
 	}
 }

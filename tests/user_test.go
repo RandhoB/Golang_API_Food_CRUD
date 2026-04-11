@@ -10,11 +10,13 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+// TestUserAPI melakukan serangkaian pengujian integrasi pada endpoint pendaftaran dan aktivitas login.
 func TestUserAPI(t *testing.T) {
 	db := SetupTestDB()
 	router := SetupTestRouter(db)
 
 	t.Run("Register Success", func(t *testing.T) {
+		// Skenario: Mendaftarkan user baru dengan data valid. (Ekspektasi: 201 Created)
 		ClearDatabase(db)
 		payload := map[string]string{
 			"name":     "Test User",
@@ -33,6 +35,7 @@ func TestUserAPI(t *testing.T) {
 	})
 
 	t.Run("Register Duplicate Email", func(t *testing.T) {
+		// Skenario: Mendaftarkan email yang sudah ada. (Ekspektasi: 400/500 Bad Request)
 		ClearDatabase(db)
 		// Register first time
 		payload := map[string]string{
@@ -56,6 +59,7 @@ func TestUserAPI(t *testing.T) {
 	})
 
 	t.Run("Login Success", func(t *testing.T) {
+		// Skenario: Login dengan kredensial yang benar. (Ekspektasi: 200 OK + Token)
 		ClearDatabase(db)
 		// Register
 		payload := map[string]string{
@@ -84,6 +88,7 @@ func TestUserAPI(t *testing.T) {
 	})
 
 	t.Run("Login Wrong Password", func(t *testing.T) {
+		// Skenario: Login dengan password salah. (Ekspektasi: 401 Unauthorized)
 		ClearDatabase(db)
 		// Register
 		payload := map[string]string{

@@ -31,6 +31,7 @@ func NewFoodHandler(r *gin.Engine, u domain.FoodUsecase, authMiddleware gin.Hand
 	}
 }
 
+// Create menangani penambahan menu makanan baru.
 func (h *foodHandler) Create(c *gin.Context) {
 	var food domain.Food
 	if err := c.ShouldBindJSON(&food); err != nil {
@@ -46,6 +47,7 @@ func (h *foodHandler) Create(c *gin.Context) {
 	c.JSON(http.StatusCreated, food)
 }
 
+// GetAll mengambil semua daftar makanan dengan dukungan query params 'page' dan 'limit'.
 func (h *foodHandler) GetAll(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
@@ -59,6 +61,7 @@ func (h *foodHandler) GetAll(c *gin.Context) {
 	c.JSON(http.StatusOK, foods)
 }
 
+// GetByID mengambil detail satu makanan berdasarkan ID yang dikirim melalui path parameter.
 func (h *foodHandler) GetByID(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
 	food, err := h.foodUsecase.GetByID(c.Request.Context(), uint(id))
@@ -69,6 +72,7 @@ func (h *foodHandler) GetByID(c *gin.Context) {
 	c.JSON(http.StatusOK, food)
 }
 
+// Update merubah data makanan yang sudah ada berdasarkan ID.
 func (h *foodHandler) Update(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
 	var food domain.Food
@@ -86,6 +90,7 @@ func (h *foodHandler) Update(c *gin.Context) {
 	c.JSON(http.StatusOK, food)
 }
 
+// Delete menghapus data makanan dari sistem.
 func (h *foodHandler) Delete(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
 	if err := h.foodUsecase.Delete(c.Request.Context(), uint(id)); err != nil {

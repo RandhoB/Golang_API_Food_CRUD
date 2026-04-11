@@ -21,8 +21,7 @@ func NewUserUsecase(userRepo domain.UserRepository, jwtSecret string) domain.Use
 	return &userUsecase{userRepo, jwtSecret}
 }
 
-// Register menangani pendaftaran user baru dengan melakukan hashing password (bcrypt) 
-// sebelum menyimpannya ke database.
+// Register memproses pendaftaran user baru dengan melakukan hashing pada password sebelum disimpan.
 func (u *userUsecase) Register(ctx context.Context, user *domain.User) error {
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(user.Password), bcrypt.DefaultCost)
 	if err != nil {
@@ -32,6 +31,7 @@ func (u *userUsecase) Register(ctx context.Context, user *domain.User) error {
 	return u.userRepo.Create(ctx, user)
 }
 
+// Login memvalidasi kredensial pengguna dan menghasilkan token JWT jika email dan password cocok.
 func (u *userUsecase) Login(ctx context.Context, email, password string) (string, error) {
 	user, err := u.userRepo.GetByEmail(ctx, email)
 	if err != nil {
@@ -43,9 +43,11 @@ func (u *userUsecase) Login(ctx context.Context, email, password string) (string
 		return "", errors.New("invalid email or password")
 	}
 
+	// Membuat claim JWT yang berisi UserID, Email, dan waktu kedaluwarsa.
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"user_id": user.ID,
-		"exp":     time.Now().Add(time.Hour * 24).Unix(),
+		"email":   user.Email,
+		"exp":     time.Now().Add(time.Hour * 72).Unix(),
 	})
 
 	return token.SignedString([]byte(u.jwtSecret))

@@ -6,15 +6,21 @@ import "context"
 type Order struct {
 	ID         uint    `json:"id" gorm:"primaryKey"`
 	UserID     uint    `json:"user_id"`
+	FoodID     uint    `json:"food_id"`
+	Quantity   int     `json:"quantity"`
 	TotalPrice float64 `json:"total_price"`
 	Status     string  `json:"status"` // Status: pending, paid, delivered, canceled
 }
 
 // OrderRepository adalah kontrak untuk menyimpan dan mengambil data pesanan dari database.
 type OrderRepository interface {
+	// Create menyimpan data pesanan baru ke database.
 	Create(ctx context.Context, order *Order) error
+	// GetByID mencari pesanan berdasarkan ID uniknya.
 	GetByID(ctx context.Context, id uint) (*Order, error)
+	// GetByUserID mengambil semua riwayat pesanan milik user tertentu dengan pagination.
 	GetByUserID(ctx context.Context, userID uint, limit, offset int) ([]Order, error)
+	// UpdateStatus mengubah status pesanan (misalnya dari 'pending' ke 'completed').
 	UpdateStatus(ctx context.Context, id uint, status string) error
 }
 
@@ -22,6 +28,8 @@ type OrderRepository interface {
 type OrderUsecase interface {
 	// Create menangani proses pembuatan pesanan baru, menghitung total harga secara otomatis.
 	Create(ctx context.Context, userID uint, foodID uint, quantity int) (*Order, error)
+	// GetByUserID mengembalikan histori pesanan dari pengguna yang sedang aktif dengan pagination.
 	GetByUserID(ctx context.Context, userID uint, limit, offset int) ([]Order, error)
+	// UpdateStatus memproses perubahan status sebuah pesanan.
 	UpdateStatus(ctx context.Context, id uint, status string) error
 }

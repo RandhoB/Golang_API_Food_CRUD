@@ -18,10 +18,12 @@ func NewUserRepository(db *gorm.DB) domain.UserRepository {
 }
 
 // Create menyimpan user baru ke database PostgreSQL.
+// Create menyimpan data user baru ke dalam tabel 'users' (registrasi).
 func (r *userRepository) Create(ctx context.Context, user *domain.User) error {
 	return r.db.WithContext(ctx).Create(user).Error
 }
 
+// GetByEmail mencari data user berdasarkan kolom email (digunakan untuk login).
 func (r *userRepository) GetByEmail(ctx context.Context, email string) (*domain.User, error) {
 	var user domain.User
 	err := r.db.WithContext(ctx).Where("email = ?", email).First(&user).Error
@@ -31,6 +33,7 @@ func (r *userRepository) GetByEmail(ctx context.Context, email string) (*domain.
 	return &user, nil
 }
 
+// GetByID mencari data user berdasarkan ID uniknya.
 func (r *userRepository) GetByID(ctx context.Context, id uint) (*domain.User, error) {
 	var user domain.User
 	err := r.db.WithContext(ctx).First(&user, id).Error

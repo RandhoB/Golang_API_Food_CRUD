@@ -19,44 +19,44 @@ import (
 
 // main adalah titik awal (entry point) aplikasi.
 func main() {
-	// 0. Initialize Structured Logging (JSON)
+	// 0. Inisialisasi Structured Logging (JSON) untuk monitoring yang lebih baik di production.
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	slog.SetDefault(logger)
 
-	// 1. Load konfigurasi dari .env
+	// 1. Memuat konfigurasi aplikasi dari file .env.
 	cfg := config.LoadConfig()
 
-	// 2. Hubungkan ke Database PostgreSQL
+	// 2. Membuka koneksi ke Database PostgreSQL dan menjalankan auto-migration.
 	db := repository.NewPostgresDB(cfg)
 
-	// 3. Inisialisasi Repository (Layer Data)
+	// 3. Inisialisasi Repository (Layer Data/Akses Database).
 	userRepo := repository.NewUserRepository(db)
 	foodRepo := repository.NewFoodRepository(db)
 	orderRepo := repository.NewOrderRepository(db)
 
-	// 4. Inisialisasi Usecase (Layer Bisnis)
+	// 4. Inisialisasi Usecase (Layer Bisnis/Logic Aplikasi).
 	userUsecase := usecase.NewUserUsecase(userRepo, cfg.JWTSecret)
 	foodUsecase := usecase.NewFoodUsecase(foodRepo)
 	orderUsecase := usecase.NewOrderUsecase(orderRepo, foodRepo)
 
-	// 5. Inisialisasi Router Engine (Gin)
+	// 5. Inisialisasi Router Engine (Gin) untuk menangani request HTTP.
 	r := gin.Default()
 
-	// 6. Siapkan Middleware JWT
+	// 6. Siapkan Middleware JWT untuk memproteksi endpoint privat.
 	authMiddleware := middleware.AuthMiddleware(cfg.JWTSecret)
 
-	// 7. Daftarkan HTTP Handlers (Layer Delivery)
+	// 7. Mendaftarkan Route dan Handler ke Router Gin (Layer Delivery).
 	delivery.NewUserHandler(r, userUsecase)
 	delivery.NewFoodHandler(r, foodUsecase, authMiddleware)
 	delivery.NewOrderHandler(r, orderUsecase, authMiddleware)
 
-	// 8. Setup HTTP Server for Graceful Shutdown
+	// 8. Konfigurasi HTTP Server untuk mendukung Graceful Shutdown.
 	srv := &http.Server{
 		Addr:    ":" + cfg.Port,
 		Handler: r,
 	}
 
-	// Run server in a goroutine
+	// Menjalankan server dalam goroutine agar proses utama tidak terblokir.
 	go func() {
 		slog.Info("Server starting", "port", cfg.Port)
 		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
@@ -65,13 +65,13 @@ func main() {
 		}
 	}()
 
-	// Wait for interrupt signal to gracefully shutdown the server
+	// Menunggu sinyal interupsi (SIGINT/SIGTERM) untuk mematikan server secara halus.
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 	<-quit
 	slog.Info("Shutting down server...")
 
-	// The context is used to inform the server it has 5 seconds to finish
+	// Memberikan waktu maksimal 5 detik untuk menyelesaikan request yang sedang berjalan sebelum benar-benar mati.
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 

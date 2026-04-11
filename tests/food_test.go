@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+// TestFoodAPI menguji CRUD makanan termasuk hak akses (Authorization) dan fungsionalitas pagination.
 func TestFoodAPI(t *testing.T) {
 	db := SetupTestDB()
 	router := SetupTestRouter(db)
@@ -42,6 +43,7 @@ func TestFoodAPI(t *testing.T) {
 	}
 
 	t.Run("Create Food Success", func(t *testing.T) {
+		// Skenario: Menambah menu makanan dengan token yang valid. (Ekspektasi: 201 Created)
 		ClearDatabase(db)
 		token := getToken()
 
@@ -63,6 +65,7 @@ func TestFoodAPI(t *testing.T) {
 	})
 
 	t.Run("Create Food Unauthorized", func(t *testing.T) {
+		// Skenario: Menambah makanan tanpa menyertakan Header Authorization. (Ekspektasi: 401 Unauthorized)
 		ClearDatabase(db)
 		payload := map[string]interface{}{
 			"name":  "Pizza",
@@ -79,6 +82,7 @@ func TestFoodAPI(t *testing.T) {
 	})
 
 	t.Run("Get All Foods with Pagination", func(t *testing.T) {
+		// Skenario: Mengambil daftar makanan dengan batasan jumlah (Limit). (Ekspektasi: Total data yang kembali sesuai limit)
 		ClearDatabase(db)
 		token := getToken()
 

@@ -36,6 +36,7 @@ func (h *userHandler) Register(c *gin.Context) {
 	c.JSON(http.StatusCreated, gin.H{"message": "user registered successfully"})
 }
 
+// Login menerima kredensial (email & password) dan mengembalikan token JWT jika valid.
 func (h *userHandler) Login(c *gin.Context) {
 	var input struct {
 		Email    string `json:"email" binding:"required"`

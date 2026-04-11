@@ -14,14 +14,19 @@ type User struct {
 // UserRepository mendefinisikan kontrak untuk interaksi data User dengan database.
 // Layer Repository harus mengimplementasikan fungsi-fungsi ini.
 type UserRepository interface {
+	// Create menyimpan data user baru (registrasi) ke database.
 	Create(ctx context.Context, user *User) error
+	// GetByEmail mencari user berdasarkan alamat email (digunakan saat login).
 	GetByEmail(ctx context.Context, email string) (*User, error)
+	// GetByID mencari user berdasarkan ID unik.
 	GetByID(ctx context.Context, id uint) (*User, error)
 }
 
 // UserUsecase mendefinisikan kontrak logika bisnis untuk User.
 // Di sinilah proses Login dan Register (termasuk hashing) didefinisikan.
 type UserUsecase interface {
+	// Register menangani proses pendaftaran akun baru.
 	Register(ctx context.Context, user *User) error
+	// Login memvalidasi email/password dan mengembalikan token JWT jika sukses.
 	Login(ctx context.Context, email, password string) (string, error)
 }

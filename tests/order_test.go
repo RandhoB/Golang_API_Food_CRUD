@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+// TestOrderAPI menguji alur pembuatan pesanan dan verifikasi perhitungan harga otomatis.
 func TestOrderAPI(t *testing.T) {
 	db := SetupTestDB()
 	router := SetupTestRouter(db)
@@ -42,6 +43,7 @@ func TestOrderAPI(t *testing.T) {
 	}
 
 	t.Run("Create Order Success & Calculation Check", func(t *testing.T) {
+		// Skenario: Membuat pesanan dan memastikan TotalPrice = (Quantity x FoodPrice). (Ekspektasi: 201 Created + TotalPrice akurat)
 		ClearDatabase(db)
 		token := getToken()
 
@@ -83,6 +85,7 @@ func TestOrderAPI(t *testing.T) {
 	})
 
 	t.Run("Get Order History", func(t *testing.T) {
+		// Skenario: Mengambil histori pesanan milik pengguna yang sedang login. (Ekspektasi: 200 OK)
 		ClearDatabase(db)
 		token := getToken()
 

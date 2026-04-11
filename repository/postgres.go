@@ -11,6 +11,7 @@ import (
 	"gorm.io/gorm"
 )
 
+// NewPostgresDB menginisialisasi koneksi ke PostgreSQL, melakukan migrasi database, dan mengatur connection pooling.
 func NewPostgresDB(cfg *config.Config) *gorm.DB {
 	dsn := fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%s sslmode=disable TimeZone=Asia/Jakarta",
 		cfg.DBHost, cfg.DBUser, cfg.DBPassword, cfg.DBName, cfg.DBPort)
@@ -21,7 +22,7 @@ func NewPostgresDB(cfg *config.Config) *gorm.DB {
 		panic(err)
 	}
 
-	// Connection Pooling
+	// Database Connection Pooling untuk mengoptimalkan penggunaan koneksi database.
 	sqlDB, err := db.DB()
 	if err != nil {
 		slog.Error("Failed to get sql.DB", "error", err)
@@ -31,7 +32,7 @@ func NewPostgresDB(cfg *config.Config) *gorm.DB {
 	sqlDB.SetMaxOpenConns(100)
 	sqlDB.SetConnMaxLifetime(time.Hour)
 
-	// Auto Migration
+	// Auto Migration untuk secara otomatis membuat/memperbarui struktur tabel sesuai entitas domain.
 	err = db.AutoMigrate(&domain.User{}, &domain.Food{}, &domain.Order{})
 	if err != nil {
 		slog.Error("Failed to migrate database", "error", err)
