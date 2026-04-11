@@ -6,9 +6,9 @@ import "context"
 // Struct ini digunakan baik untuk mapping database (GORM) maupun output JSON.
 type User struct {
 	ID       uint   `json:"id" gorm:"primaryKey"`
-	Name     string `json:"name"`
-	Email    string `json:"email" gorm:"unique"`
-	Password string `json:"password"` // Password bisa diisi via JSON tapi jangan dikembalikan di response jika memungkinkan
+	Name     string `json:"name" binding:"required"`
+	Email    string `json:"email" gorm:"unique" binding:"required,email"`
+	Password string `json:"password" binding:"required,min=6"` // Password bisa diisi via JSON tapi jangan dikembalikan di response jika memungkinkan
 }
 
 // UserRepository mendefinisikan kontrak untuk interaksi data User dengan database.

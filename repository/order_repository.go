@@ -30,9 +30,9 @@ func (r *orderRepository) GetByID(ctx context.Context, id uint) (*domain.Order, 
 	return &order, nil
 }
 
-func (r *orderRepository) GetByUserID(ctx context.Context, userID uint) ([]domain.Order, error) {
+func (r *orderRepository) GetByUserID(ctx context.Context, userID uint, limit, offset int) ([]domain.Order, error) {
 	var orders []domain.Order
-	err := r.db.WithContext(ctx).Where("user_id = ?", userID).Find(&orders).Error
+	err := r.db.WithContext(ctx).Where("user_id = ?", userID).Limit(limit).Offset(offset).Find(&orders).Error
 	return orders, err
 }
 

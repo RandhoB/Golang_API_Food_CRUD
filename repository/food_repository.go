@@ -22,9 +22,9 @@ func (r *foodRepository) Create(ctx context.Context, food *domain.Food) error {
 	return r.db.WithContext(ctx).Create(food).Error
 }
 
-func (r *foodRepository) GetAll(ctx context.Context) ([]domain.Food, error) {
+func (r *foodRepository) GetAll(ctx context.Context, limit, offset int) ([]domain.Food, error) {
 	var foods []domain.Food
-	err := r.db.WithContext(ctx).Find(&foods).Error
+	err := r.db.WithContext(ctx).Limit(limit).Offset(offset).Find(&foods).Error
 	return foods, err
 }
 
