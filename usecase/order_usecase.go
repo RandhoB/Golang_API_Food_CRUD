@@ -41,9 +41,9 @@ func (u *orderUsecase) Create(ctx context.Context, userID uint, foodID uint, qua
 	return order, nil
 }
 
-// GetByUserID mengambil daftar pesanan berdasarkan ID pengguna.
-func (u *orderUsecase) GetByUserID(ctx context.Context, userID uint) ([]domain.Order, error) {
-	return u.orderRepo.GetByUserID(ctx, userID)
+// GetByUserID mengambil daftar pesanan berdasarkan ID pengguna dengan dukungan pagination.
+func (u *orderUsecase) GetByUserID(ctx context.Context, userID uint, limit, offset int) ([]domain.Order, error) {
+	return u.orderRepo.GetByUserID(ctx, userID, limit, offset)
 }
 
 // UpdateStatus memperbarui status pesanan (misalnya: 'completed' atau 'cancelled').

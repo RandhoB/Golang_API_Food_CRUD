@@ -47,7 +47,11 @@ func (h *foodHandler) Create(c *gin.Context) {
 }
 
 func (h *foodHandler) GetAll(c *gin.Context) {
-	foods, err := h.foodUsecase.GetAll(c.Request.Context())
+	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
+	offset := (page - 1) * limit
+
+	foods, err := h.foodUsecase.GetAll(c.Request.Context(), limit, offset)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

@@ -50,7 +50,12 @@ func (h *orderHandler) Create(c *gin.Context) {
 // GetByUserID mengambil daftar pesanan berdasarkan ID pengguna yang sedang login.
 func (h *orderHandler) GetByUserID(c *gin.Context) {
 	userID := c.MustGet("user_id").(uint)
-	orders, err := h.orderUsecase.GetByUserID(c.Request.Context(), userID)
+
+	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
+	offset := (page - 1) * limit
+
+	orders, err := h.orderUsecase.GetByUserID(c.Request.Context(), userID, limit, offset)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

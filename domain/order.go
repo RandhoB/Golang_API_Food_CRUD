@@ -14,7 +14,7 @@ type Order struct {
 type OrderRepository interface {
 	Create(ctx context.Context, order *Order) error
 	GetByID(ctx context.Context, id uint) (*Order, error)
-	GetByUserID(ctx context.Context, userID uint) ([]Order, error)
+	GetByUserID(ctx context.Context, userID uint, limit, offset int) ([]Order, error)
 	UpdateStatus(ctx context.Context, id uint, status string) error
 }
 
@@ -22,6 +22,6 @@ type OrderRepository interface {
 type OrderUsecase interface {
 	// Create menangani proses pembuatan pesanan baru, menghitung total harga secara otomatis.
 	Create(ctx context.Context, userID uint, foodID uint, quantity int) (*Order, error)
-	GetByUserID(ctx context.Context, userID uint) ([]Order, error)
+	GetByUserID(ctx context.Context, userID uint, limit, offset int) ([]Order, error)
 	UpdateStatus(ctx context.Context, id uint, status string) error
 }

@@ -20,8 +20,8 @@ func (u *foodUsecase) Create(ctx context.Context, food *domain.Food) error {
 	return u.foodRepo.Create(ctx, food)
 }
 
-func (u *foodUsecase) GetAll(ctx context.Context) ([]domain.Food, error) {
-	return u.foodRepo.GetAll(ctx)
+func (u *foodUsecase) GetAll(ctx context.Context, limit, offset int) ([]domain.Food, error) {
+	return u.foodRepo.GetAll(ctx, limit, offset)
 }
 
 func (u *foodUsecase) GetByID(ctx context.Context, id uint) (*domain.Food, error) {

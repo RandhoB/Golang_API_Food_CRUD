@@ -2,7 +2,8 @@ package repository
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
+	"time"
 
 	"github.com/RandhoB/Golang_API_Food_CRUD/config"
 	"github.com/RandhoB/Golang_API_Food_CRUD/domain"
@@ -16,13 +17,25 @@ func NewPostgresDB(cfg *config.Config) *gorm.DB {
 
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
-		log.Fatalf("Failed to connect to database: %v", err)
+		slog.Error("Failed to connect to database", "error", err)
+		panic(err)
 	}
+
+	// Connection Pooling
+	sqlDB, err := db.DB()
+	if err != nil {
+		slog.Error("Failed to get sql.DB", "error", err)
+		panic(err)
+	}
+	sqlDB.SetMaxIdleConns(10)
+	sqlDB.SetMaxOpenConns(100)
+	sqlDB.SetConnMaxLifetime(time.Hour)
 
 	// Auto Migration
 	err = db.AutoMigrate(&domain.User{}, &domain.Food{}, &domain.Order{})
 	if err != nil {
-		log.Fatalf("Failed to migrate database: %v", err)
+		slog.Error("Failed to migrate database", "error", err)
+		panic(err)
 	}
 
 	return db
