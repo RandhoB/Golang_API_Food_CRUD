@@ -81,7 +81,7 @@ definitions:
   dto.ErrorResponse:
     properties:
       error:
-        example: pesan error di sini
+        example: Bad Request
         type: string
     type: object
   dto.LoginRequest:
@@ -106,7 +106,7 @@ definitions:
   dto.MessageResponse:
     properties:
       message:
-        example: operasi berhasil dilakukan
+        example: Success
         type: string
     type: object
   dto.UpdateOrderStatusRequest:

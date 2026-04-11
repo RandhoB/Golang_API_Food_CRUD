@@ -629,7 +629,7 @@ const docTemplate = `{
             "properties": {
                 "error": {
                     "type": "string",
-                    "example": "pesan error di sini"
+                    "example": "Bad Request"
                 }
             }
         },
@@ -665,7 +665,7 @@ const docTemplate = `{
             "properties": {
                 "message": {
                     "type": "string",
-                    "example": "operasi berhasil dilakukan"
+                    "example": "Success"
                 }
             }
         },
