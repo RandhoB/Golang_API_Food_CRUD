@@ -5,10 +5,10 @@ import "context"
 // User merepresentasikan entitas pengguna dalam sistem.
 // Struct ini digunakan baik untuk mapping database (GORM) maupun output JSON.
 type User struct {
-	ID       uint   `json:"id" gorm:"primaryKey"`
-	Name     string `json:"name" binding:"required,max=100"`
-	Email    string `json:"email" gorm:"unique" binding:"required,email,max=100"`
-	Password string `json:"password" binding:"required,min=6,max=100"` // Password bisa diisi via JSON tapi jangan dikembalikan di response jika memungkinkan
+	ID       uint   `json:"id" gorm:"primaryKey" example:"1"`
+	Name     string `json:"name" binding:"required,max=100" example:"John Doe"`
+	Email    string `json:"email" gorm:"unique" binding:"required,email,max=100" example:"john@example.com"`
+	Password string `json:"password" binding:"required,min=6,max=100" example:"secret123"` 
 }
 
 // UserRepository mendefinisikan kontrak untuk interaksi data User dengan database.

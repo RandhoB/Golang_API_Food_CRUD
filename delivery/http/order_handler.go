@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/RandhoB/Golang_API_Food_CRUD/delivery/http/dto"
 	"github.com/RandhoB/Golang_API_Food_CRUD/domain"
 	"github.com/gin-gonic/gin"
 )
@@ -32,28 +33,25 @@ func NewOrderHandler(r *gin.Engine, u domain.OrderUsecase, authMiddleware gin.Ha
 // @Tags         orders
 // @Accept       json
 // @Produce      json
-// @Param        order  body      object  true  "Data Pesanan"
+// @Param        order  body      dto.CreateOrderRequest  true  "Data Pesanan"
 // @Success      201    {object}  domain.Order
-// @Failure      400    {object}  map[string]interface{}
-// @Failure      500    {object}  map[string]interface{}
+// @Failure      400    {object}  dto.ErrorResponse
+// @Failure      500    {object}  dto.ErrorResponse
 // @Security     BearerAuth
 // @Router       /api/v1/orders [post]
 func (h *orderHandler) Create(c *gin.Context) {
 	userID := c.MustGet("user_id").(uint)
 
-	var input struct {
-		FoodID   uint `json:"food_id" binding:"required"`
-		Quantity int  `json:"quantity" binding:"required,gt=0"`
-	}
+	var input dto.CreateOrderRequest
 
 	if err := c.ShouldBindJSON(&input); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: err.Error()})
 		return
 	}
 
 	order, err := h.orderUsecase.Create(c.Request.Context(), userID, input.FoodID, input.Quantity)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
 		return
 	}
 
@@ -69,19 +67,18 @@ func (h *orderHandler) Create(c *gin.Context) {
 // @Param        page   query     int  false  "Halaman" default(1)
 // @Param        limit  query     int  false  "Batas jumlah data" default(10)
 // @Success      200    {array}   domain.Order
-// @Failure      500    {object}  map[string]interface{}
+// @Failure      500    {object}  dto.ErrorResponse
 // @Security     BearerAuth
 // @Router       /api/v1/orders [get]
 func (h *orderHandler) GetByUserID(c *gin.Context) {
 	userID := c.MustGet("user_id").(uint)
-
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
 	offset := (page - 1) * limit
 
 	orders, err := h.orderUsecase.GetByUserID(c.Request.Context(), userID, limit, offset)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
 		return
 	}
 	c.JSON(http.StatusOK, orders)
@@ -94,27 +91,25 @@ func (h *orderHandler) GetByUserID(c *gin.Context) {
 // @Accept       json
 // @Produce      json
 // @Param        id      path      int     true  "Order ID"
-// @Param        status  body      object  true  "Status Baru"
-// @Success      200     {object}  map[string]interface{}
-// @Failure      400     {object}  map[string]interface{}
-// @Failure      500     {object}  map[string]interface{}
+// @Param        status  body      dto.UpdateOrderStatusRequest  true  "Status Baru"
+// @Success      200     {object}  dto.MessageResponse
+// @Failure      400     {object}  dto.ErrorResponse
+// @Failure      500     {object}  dto.ErrorResponse
 // @Security     BearerAuth
 // @Router       /api/v1/orders/{id}/status [put]
 func (h *orderHandler) UpdateStatus(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
-	var input struct {
-		Status string `json:"status" binding:"required"`
-	}
+	var input dto.UpdateOrderStatusRequest
 
 	if err := c.ShouldBindJSON(&input); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: err.Error()})
 		return
 	}
 
 	if err := h.orderUsecase.UpdateStatus(c.Request.Context(), uint(id), input.Status); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "order status updated successfully"})
+	c.JSON(http.StatusOK, dto.MessageResponse{Message: "order status updated successfully"})
 }

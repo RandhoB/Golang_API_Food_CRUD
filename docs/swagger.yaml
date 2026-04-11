@@ -3,14 +3,18 @@ definitions:
   domain.Food:
     properties:
       description:
+        example: Klasik Italia dengan saus tomat dan keju mozzarella
         maxLength: 255
         type: string
       id:
+        example: 1
         type: integer
       name:
+        example: Pizza Margherita
         maxLength: 100
         type: string
       price:
+        example: 75000
         type: number
     required:
     - description
@@ -20,32 +24,40 @@ definitions:
   domain.Order:
     properties:
       food_id:
+        example: 10
         type: integer
       id:
+        example: 101
         type: integer
       quantity:
+        example: 2
         type: integer
       status:
         description: 'Status: pending, paid, delivered, canceled'
+        example: pending
         type: string
       total_price:
+        example: 150000
         type: number
       user_id:
+        example: 1
         type: integer
     type: object
   domain.User:
     properties:
       email:
+        example: john@example.com
         maxLength: 100
         type: string
       id:
+        example: 1
         type: integer
       name:
+        example: John Doe
         maxLength: 100
         type: string
       password:
-        description: Password bisa diisi via JSON tapi jangan dikembalikan di response
-          jika memungkinkan
+        example: secret123
         maxLength: 100
         minLength: 6
         type: string
@@ -53,6 +65,57 @@ definitions:
     - email
     - name
     - password
+    type: object
+  dto.CreateOrderRequest:
+    properties:
+      food_id:
+        example: 1
+        type: integer
+      quantity:
+        example: 2
+        type: integer
+    required:
+    - food_id
+    - quantity
+    type: object
+  dto.ErrorResponse:
+    properties:
+      error:
+        example: pesan error di sini
+        type: string
+    type: object
+  dto.LoginRequest:
+    properties:
+      email:
+        example: user@example.com
+        type: string
+      password:
+        example: password123
+        minLength: 6
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  dto.LoginResponse:
+    properties:
+      token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+    type: object
+  dto.MessageResponse:
+    properties:
+      message:
+        example: operasi berhasil dilakukan
+        type: string
+    type: object
+  dto.UpdateOrderStatusRequest:
+    properties:
+      status:
+        example: completed
+        type: string
+    required:
+    - status
     type: object
 host: localhost:8080
 info:
@@ -89,8 +152,7 @@ paths:
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.ErrorResponse'
       summary: Daftar menu makanan
       tags:
       - foods
@@ -115,18 +177,15 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.ErrorResponse'
         "401":
           description: Unauthorized
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.ErrorResponse'
       security:
       - BearerAuth: []
       summary: Tambah Food baru
@@ -149,18 +208,15 @@ paths:
         "200":
           description: OK
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.MessageResponse'
         "401":
           description: Unauthorized
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.ErrorResponse'
       security:
       - BearerAuth: []
       summary: Hapus menu makanan
@@ -186,8 +242,7 @@ paths:
         "404":
           description: Not Found
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.ErrorResponse'
       summary: Detail menu makanan
       tags:
       - foods
@@ -217,18 +272,15 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.ErrorResponse'
         "401":
           description: Unauthorized
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.ErrorResponse'
       security:
       - BearerAuth: []
       summary: Update menu makanan
@@ -245,25 +297,22 @@ paths:
         name: login
         required: true
         schema:
-          type: object
+          $ref: '#/definitions/dto.LoginRequest'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.LoginResponse'
         "400":
           description: Bad Request
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.ErrorResponse'
         "401":
           description: Unauthorized
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.ErrorResponse'
       summary: Login User
       tags:
       - users
@@ -295,8 +344,7 @@ paths:
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.ErrorResponse'
       security:
       - BearerAuth: []
       summary: Histori pesanan User
@@ -312,7 +360,7 @@ paths:
         name: order
         required: true
         schema:
-          type: object
+          $ref: '#/definitions/dto.CreateOrderRequest'
       produces:
       - application/json
       responses:
@@ -323,13 +371,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.ErrorResponse'
       security:
       - BearerAuth: []
       summary: Buat pesanan baru
@@ -351,25 +397,22 @@ paths:
         name: status
         required: true
         schema:
-          type: object
+          $ref: '#/definitions/dto.UpdateOrderStatusRequest'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.MessageResponse'
         "400":
           description: Bad Request
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.ErrorResponse'
       security:
       - BearerAuth: []
       summary: Update status pesanan
@@ -393,18 +436,15 @@ paths:
         "201":
           description: Created
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.MessageResponse'
         "400":
           description: Bad Request
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties: true
-            type: object
+            $ref: '#/definitions/dto.ErrorResponse'
       summary: Registrasi User baru
       tags:
       - users

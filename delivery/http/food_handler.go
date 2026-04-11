@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/RandhoB/Golang_API_Food_CRUD/delivery/http/dto"
 	"github.com/RandhoB/Golang_API_Food_CRUD/domain"
 	"github.com/gin-gonic/gin"
 )
@@ -39,20 +40,20 @@ func NewFoodHandler(r *gin.Engine, u domain.FoodUsecase, authMiddleware gin.Hand
 // @Produce      json
 // @Param        food  body      domain.Food  true  "Data Makanan"
 // @Success      201   {object}  domain.Food
-// @Failure      400   {object}  map[string]interface{}
-// @Failure      401   {object}  map[string]interface{}
-// @Failure      500   {object}  map[string]interface{}
+// @Failure      400   {object}  dto.ErrorResponse
+// @Failure      401   {object}  dto.ErrorResponse
+// @Failure      500   {object}  dto.ErrorResponse
 // @Security     BearerAuth
 // @Router       /api/v1/foods [post]
 func (h *foodHandler) Create(c *gin.Context) {
 	var food domain.Food
 	if err := c.ShouldBindJSON(&food); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: err.Error()})
 		return
 	}
 
 	if err := h.foodUsecase.Create(c.Request.Context(), &food); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
 		return
 	}
 
@@ -68,7 +69,7 @@ func (h *foodHandler) Create(c *gin.Context) {
 // @Param        page   query     int  false  "Halaman" default(1)
 // @Param        limit  query     int  false  "Batas jumlah data" default(10)
 // @Success      200    {array}   domain.Food
-// @Failure      500    {object}  map[string]interface{}
+// @Failure      500    {object}  dto.ErrorResponse
 // @Router       /api/v1/foods [get]
 func (h *foodHandler) GetAll(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
@@ -77,7 +78,7 @@ func (h *foodHandler) GetAll(c *gin.Context) {
 
 	foods, err := h.foodUsecase.GetAll(c.Request.Context(), limit, offset)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
 		return
 	}
 	c.JSON(http.StatusOK, foods)
@@ -91,13 +92,13 @@ func (h *foodHandler) GetAll(c *gin.Context) {
 // @Produce      json
 // @Param        id   path      int  true  "Food ID"
 // @Success      200  {object}  domain.Food
-// @Failure      404  {object}  map[string]interface{}
+// @Failure      404  {object}  dto.ErrorResponse
 // @Router       /api/v1/foods/{id} [get]
 func (h *foodHandler) GetByID(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
 	food, err := h.foodUsecase.GetByID(c.Request.Context(), uint(id))
 	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "food not found"})
+		c.JSON(http.StatusNotFound, dto.ErrorResponse{Error: "food not found"})
 		return
 	}
 	c.JSON(http.StatusOK, food)
@@ -112,22 +113,22 @@ func (h *foodHandler) GetByID(c *gin.Context) {
 // @Param        id    path      int          true  "Food ID"
 // @Param        food  body      domain.Food  true  "Update Data Makanan"
 // @Success      200   {object}  domain.Food
-// @Failure      400   {object}  map[string]interface{}
-// @Failure      401   {object}  map[string]interface{}
-// @Failure      500   {object}  map[string]interface{}
+// @Failure      400   {object}  dto.ErrorResponse
+// @Failure      401   {object}  dto.ErrorResponse
+// @Failure      500   {object}  dto.ErrorResponse
 // @Security     BearerAuth
 // @Router       /api/v1/foods/{id} [put]
 func (h *foodHandler) Update(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
 	var food domain.Food
 	if err := c.ShouldBindJSON(&food); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: err.Error()})
 		return
 	}
 	food.ID = uint(id)
 
 	if err := h.foodUsecase.Update(c.Request.Context(), &food); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
 		return
 	}
 
@@ -141,16 +142,16 @@ func (h *foodHandler) Update(c *gin.Context) {
 // @Accept       json
 // @Produce      json
 // @Param        id   path      int  true  "Food ID"
-// @Success      200  {object}  map[string]interface{}
-// @Failure      401  {object}  map[string]interface{}
-// @Failure      500  {object}  map[string]interface{}
+// @Success      200  {object}  dto.MessageResponse
+// @Failure      401  {object}  dto.ErrorResponse
+// @Failure      500  {object}  dto.ErrorResponse
 // @Security     BearerAuth
 // @Router       /api/v1/foods/{id} [delete]
 func (h *foodHandler) Delete(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
 	if err := h.foodUsecase.Delete(c.Request.Context(), uint(id)); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"message": "food deleted successfully"})
+	c.JSON(http.StatusOK, dto.MessageResponse{Message: "food deleted successfully"})
 }

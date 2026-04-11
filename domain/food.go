@@ -4,10 +4,10 @@ import "context"
 
 // Food merepresentasikan entitas makanan atau menu yang tersedia.
 type Food struct {
-	ID          uint    `json:"id" gorm:"primaryKey"`
-	Name        string  `json:"name" binding:"required,max=100"`
-	Description string  `json:"description" binding:"required,max=255"`
-	Price       float64 `json:"price" binding:"required,gt=0"`
+	ID          uint    `json:"id" gorm:"primaryKey" example:"1"`
+	Name        string  `json:"name" binding:"required,max=100" example:"Pizza Margherita"`
+	Description string  `json:"description" binding:"required,max=255" example:"Klasik Italia dengan saus tomat dan keju mozzarella"`
+	Price       float64 `json:"price" binding:"required,gt=0" example:"75000.0"`
 }
 
 // FoodRepository adalah kontrak untuk operasi database terkait makanan.

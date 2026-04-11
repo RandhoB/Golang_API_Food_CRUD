@@ -4,12 +4,12 @@ import "context"
 
 // Order merepresentasikan entitas pesanan yang dibuat oleh pengguna.
 type Order struct {
-	ID         uint    `json:"id" gorm:"primaryKey"`
-	UserID     uint    `json:"user_id"`
-	FoodID     uint    `json:"food_id"`
-	Quantity   int     `json:"quantity"`
-	TotalPrice float64 `json:"total_price"`
-	Status     string  `json:"status"` // Status: pending, paid, delivered, canceled
+	ID         uint    `json:"id" gorm:"primaryKey" example:"101"`
+	UserID     uint    `json:"user_id" example:"1"`
+	FoodID     uint    `json:"food_id" example:"10"`
+	Quantity   int     `json:"quantity" example:"2"`
+	TotalPrice float64 `json:"total_price" example:"150000.0"`
+	Status     string  `json:"status" example:"pending"` // Status: pending, paid, delivered, canceled
 }
 
 // OrderRepository adalah kontrak untuk menyimpan dan mengambil data pesanan dari database.
