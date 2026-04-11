@@ -1,0 +1,9 @@
+# Binaries
+food-api
+food-api-implementation
+
+# Environment
+.env
+
+# Go workspace
+go.work
