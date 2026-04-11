@@ -26,8 +26,18 @@ func NewOrderHandler(r *gin.Engine, u domain.OrderUsecase, authMiddleware gin.Ha
 	}
 }
 
-// Create menangani pembuatan pesanan baru oleh pengguna.
-// UserID diambil secara otomatis dari token JWT yang sudah divalidasi oleh middleware.
+// Create godoc
+// @Summary      Buat pesanan baru
+// @Description  Memasukkan data pesanan baru ke sistem
+// @Tags         orders
+// @Accept       json
+// @Produce      json
+// @Param        order  body      object  true  "Data Pesanan"
+// @Success      201    {object}  domain.Order
+// @Failure      400    {object}  map[string]interface{}
+// @Failure      500    {object}  map[string]interface{}
+// @Security     BearerAuth
+// @Router       /api/v1/orders [post]
 func (h *orderHandler) Create(c *gin.Context) {
 	userID := c.MustGet("user_id").(uint)
 
@@ -50,7 +60,18 @@ func (h *orderHandler) Create(c *gin.Context) {
 	c.JSON(http.StatusCreated, order)
 }
 
-// GetByUserID mengambil semua riwayat pesanan milik pengguna yang sedang login.
+// GetByUserID godoc
+// @Summary      Histori pesanan User
+// @Description  Mengambil semua histori pesanan milik user yang sedang login
+// @Tags         orders
+// @Accept       json
+// @Produce      json
+// @Param        page   query     int  false  "Halaman" default(1)
+// @Param        limit  query     int  false  "Batas jumlah data" default(10)
+// @Success      200    {array}   domain.Order
+// @Failure      500    {object}  map[string]interface{}
+// @Security     BearerAuth
+// @Router       /api/v1/orders [get]
 func (h *orderHandler) GetByUserID(c *gin.Context) {
 	userID := c.MustGet("user_id").(uint)
 
@@ -66,7 +87,19 @@ func (h *orderHandler) GetByUserID(c *gin.Context) {
 	c.JSON(http.StatusOK, orders)
 }
 
-// UpdateStatus menangani perubahan status pesanan berdasarkan ID yang diberikan melalui path parameter.
+// UpdateStatus godoc
+// @Summary      Update status pesanan
+// @Description  Mengubah status pesanan berdasarkan ID
+// @Tags         orders
+// @Accept       json
+// @Produce      json
+// @Param        id      path      int     true  "Order ID"
+// @Param        status  body      object  true  "Status Baru"
+// @Success      200     {object}  map[string]interface{}
+// @Failure      400     {object}  map[string]interface{}
+// @Failure      500     {object}  map[string]interface{}
+// @Security     BearerAuth
+// @Router       /api/v1/orders/{id}/status [put]
 func (h *orderHandler) UpdateStatus(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
 	var input struct {

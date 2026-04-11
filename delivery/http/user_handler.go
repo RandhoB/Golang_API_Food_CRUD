@@ -20,7 +20,17 @@ func NewUserHandler(r *gin.Engine, u domain.UserUsecase) {
 	r.POST("/api/v1/login", handler.Login)
 }
 
-// Register menerima JSON data user baru lalu mengirimnya ke layer usecase.
+// Register godoc
+// @Summary      Registrasi User baru
+// @Description  Memasukkan data user ke database
+// @Tags         users
+// @Accept       json
+// @Produce      json
+// @Param        user  body      domain.User  true  "Data User"
+// @Success      201   {object}  map[string]interface{}
+// @Failure      400   {object}  map[string]interface{}
+// @Failure      500   {object}  map[string]interface{}
+// @Router       /api/v1/register [post]
 func (h *userHandler) Register(c *gin.Context) {
 	var user domain.User
 	if err := c.ShouldBindJSON(&user); err != nil {
@@ -37,6 +47,17 @@ func (h *userHandler) Register(c *gin.Context) {
 }
 
 // Login menerima kredensial (email & password) dan mengembalikan token JWT jika valid.
+// Login godoc
+// @Summary      Login User
+// @Description  Autentikasi user dan mendapatkan JWT token
+// @Tags         users
+// @Accept       json
+// @Produce      json
+// @Param        login  body      object  true  "Kredensial Login"
+// @Success      200    {object}  map[string]interface{}
+// @Failure      400    {object}  map[string]interface{}
+// @Failure      401    {object}  map[string]interface{}
+// @Router       /api/v1/login [post]
 func (h *userHandler) Login(c *gin.Context) {
 	var input struct {
 		Email    string `json:"email" binding:"required"`

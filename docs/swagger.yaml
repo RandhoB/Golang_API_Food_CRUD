@@ -1,0 +1,416 @@
+basePath: /
+definitions:
+  domain.Food:
+    properties:
+      description:
+        maxLength: 255
+        type: string
+      id:
+        type: integer
+      name:
+        maxLength: 100
+        type: string
+      price:
+        type: number
+    required:
+    - description
+    - name
+    - price
+    type: object
+  domain.Order:
+    properties:
+      food_id:
+        type: integer
+      id:
+        type: integer
+      quantity:
+        type: integer
+      status:
+        description: 'Status: pending, paid, delivered, canceled'
+        type: string
+      total_price:
+        type: number
+      user_id:
+        type: integer
+    type: object
+  domain.User:
+    properties:
+      email:
+        maxLength: 100
+        type: string
+      id:
+        type: integer
+      name:
+        maxLength: 100
+        type: string
+      password:
+        description: Password bisa diisi via JSON tapi jangan dikembalikan di response
+          jika memungkinkan
+        maxLength: 100
+        minLength: 6
+        type: string
+    required:
+    - email
+    - name
+    - password
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: API Server untuk aplikasi pemesanan makanan dengan Clean Architecture.
+  title: Food Ordering API
+  version: "1.0"
+paths:
+  /api/v1/foods:
+    get:
+      consumes:
+      - application/json
+      description: Mengambil semua daftar menu makanan dengan pagination
+      parameters:
+      - default: 1
+        description: Halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Batas jumlah data
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.Food'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Daftar menu makanan
+      tags:
+      - foods
+    post:
+      consumes:
+      - application/json
+      description: Memasukkan menu makanan baru ke dalam sistem
+      parameters:
+      - description: Data Makanan
+        in: body
+        name: food
+        required: true
+        schema:
+          $ref: '#/definitions/domain.Food'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/domain.Food'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Tambah Food baru
+      tags:
+      - foods
+  /api/v1/foods/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Menghapus menu makanan berdasarkan ID
+      parameters:
+      - description: Food ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus menu makanan
+      tags:
+      - foods
+    get:
+      consumes:
+      - application/json
+      description: Mendapatkan informasi detail satu menu makanan
+      parameters:
+      - description: Food ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Food'
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Detail menu makanan
+      tags:
+      - foods
+    put:
+      consumes:
+      - application/json
+      description: Mengupdate data makanan berdasarkan ID
+      parameters:
+      - description: Food ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Update Data Makanan
+        in: body
+        name: food
+        required: true
+        schema:
+          $ref: '#/definitions/domain.Food'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Food'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update menu makanan
+      tags:
+      - foods
+  /api/v1/login:
+    post:
+      consumes:
+      - application/json
+      description: Autentikasi user dan mendapatkan JWT token
+      parameters:
+      - description: Kredensial Login
+        in: body
+        name: login
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Login User
+      tags:
+      - users
+  /api/v1/orders:
+    get:
+      consumes:
+      - application/json
+      description: Mengambil semua histori pesanan milik user yang sedang login
+      parameters:
+      - default: 1
+        description: Halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Batas jumlah data
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.Order'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Histori pesanan User
+      tags:
+      - orders
+    post:
+      consumes:
+      - application/json
+      description: Memasukkan data pesanan baru ke sistem
+      parameters:
+      - description: Data Pesanan
+        in: body
+        name: order
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/domain.Order'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Buat pesanan baru
+      tags:
+      - orders
+  /api/v1/orders/{id}/status:
+    put:
+      consumes:
+      - application/json
+      description: Mengubah status pesanan berdasarkan ID
+      parameters:
+      - description: Order ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Status Baru
+        in: body
+        name: status
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update status pesanan
+      tags:
+      - orders
+  /api/v1/register:
+    post:
+      consumes:
+      - application/json
+      description: Memasukkan data user ke database
+      parameters:
+      - description: Data User
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/domain.User'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Registrasi User baru
+      tags:
+      - users
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

@@ -11,11 +11,24 @@ import (
 
 	"github.com/RandhoB/Golang_API_Food_CRUD/config"
 	delivery "github.com/RandhoB/Golang_API_Food_CRUD/delivery/http"
+	_ "github.com/RandhoB/Golang_API_Food_CRUD/docs"
 	"github.com/RandhoB/Golang_API_Food_CRUD/middleware"
 	"github.com/RandhoB/Golang_API_Food_CRUD/repository"
 	"github.com/RandhoB/Golang_API_Food_CRUD/usecase"
 	"github.com/gin-gonic/gin"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 )
+
+// @title           Food Ordering API
+// @version         1.0
+// @description     API Server untuk aplikasi pemesanan makanan dengan Clean Architecture.
+// @host            localhost:8080
+// @BasePath        /
+
+// @securityDefinitions.apikey BearerAuth
+// @in              header
+// @name            Authorization
 
 // main adalah titik awal (entry point) aplikasi.
 func main() {
@@ -44,6 +57,9 @@ func main() {
 
 	// 6. Siapkan Middleware JWT untuk memproteksi endpoint privat.
 	authMiddleware := middleware.AuthMiddleware(cfg.JWTSecret)
+
+	// Swagger documentation route
+	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	// 7. Mendaftarkan Route dan Handler ke Router Gin (Layer Delivery).
 	delivery.NewUserHandler(r, userUsecase)
